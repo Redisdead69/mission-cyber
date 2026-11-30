@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vue présentateur</title>
+<style>
+:root{--bg:#0a141b;--card:#122633;--line:#24465a;--txt:#e6f4f1;--mut:#8fb0b8;--lagon:#19e3c4;--vert:#3dff8f;--rouge:#ff4d6d;--jaune:#ffd166;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family:-apple-system,system-ui,"Segoe UI",sans-serif}
+.grille{height:100vh;display:grid;grid-template-columns:1.25fr 1fr;grid-template-rows:auto 1fr auto;gap:12px;padding:12px}
+.carte{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-height:0}
+.haut{grid-column:1/3;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.tps{font:900 40px var(--mono)}.tps small{font-size:18px;color:var(--mut)}
+.etat{font:700 16px var(--mono);padding:6px 10px;border-radius:8px}
+.ok{background:rgba(61,255,143,.15);color:var(--vert)}.retard{background:rgba(255,77,109,.18);color:var(--rouge)}.avance{background:rgba(25,227,196,.15);color:var(--lagon)}
+button{font:700 15px inherit;font-family:inherit;border:0;border-radius:10px;padding:10px 14px;cursor:pointer;background:var(--lagon);color:#032b26}
+button.sec{background:transparent;color:var(--txt);border:1px solid var(--line)}
+button.dang{background:transparent;color:var(--rouge);border:1px solid var(--rouge)}
+.gros{font-size:22px;padding:14px 26px}
+.apercu{display:flex;flex-direction:column;gap:8px}
+.apercu iframe{width:100%;aspect-ratio:16/9;border:2px solid var(--lagon);border-radius:8px;background:#000;pointer-events:none}
+.titre{font:800 22px var(--mono)}
+.chrono{font:800 18px var(--mono)}
+.notes{font-size:20px;line-height:1.5;white-space:pre-wrap;overflow:auto}
+.droite{display:flex;flex-direction:column;gap:12px;min-height:0}
+.plan{overflow:auto;flex:1}
+.plan div{display:grid;grid-template-columns:28px 1fr 62px 54px;gap:6px;padding:6px 8px;border-radius:8px;cursor:pointer;font-size:15px}
+.plan div:hover{background:rgba(25,227,196,.08)}
+.plan div.cur{background:rgba(25,227,196,.18);font-weight:800}
+.plan div.fait{color:var(--mut)}
+.plan span.m{font-family:var(--mono);text-align:right;color:var(--mut)}
+.bas{grid-column:1/3;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.url{font:800 20px var(--mono);color:var(--jaune)}
+.mut{color:var(--mut)}
+.live{font:700 18px var(--mono)}
+</style>
+</head>
+<body>
+<div class="grille">
+  <div class="carte haut">
+    <div><div class="mut">Séance</div><div class="tps" id="tg">00:00 <small>/ 30:00</small></div></div>
+    <span class="etat ok" id="et">Prêt</span>
+    <button class="gros" id="start">▶ Démarrer la séance</button>
+    <div style="margin-left:auto"><div class="mut">Élèves présents</div><input id="postes" type="number" min="0" max="80" placeholder="?" style="width:80px;font:800 22px var(--mono);background:#06121a;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:4px 8px"></div>
+    <div style="text-align:right"><div class="mut">Ont terminé</div><div class="live" id="fini">–</div></div>
+    <div style="text-align:right"><div class="mut">Scores</div><div class="live" id="cx">…</div></div>
+  </div>
+  <div class="carte apercu">
+    <div style="display:flex;justify-content:space-between;align-items:baseline"><span class="titre" id="ti"></span><span class="chrono" id="cd"></span></div>
+    <iframe id="ifr" src="presentation.html" title="Aperçu"></iframe>
+    <div class="mut">Ensuite → <b id="suiv"></b></div>
+    <div class="notes" id="notes"></div>
+  </div>
+  <div class="droite">
+    <div class="carte plan" id="plan"></div>
+    <div class="carte"><div class="mut">Adresse à envoyer avec Veyon (« Ouvrir un site web ») — les téléphones scannent le QR de la diapo 2 :</div>
+      <div style="display:flex;gap:8px;align-items:center;margin-top:6px"><span class="url" id="url">…</span><button class="sec" id="copier">Copier</button></div>
+      <div class="mut" id="ips" style="font-size:13px;margin-top:6px"></div></div>
+  </div>
+  <div class="carte bas">
+    <button class="gros sec" id="prec">◀ Précédente</button><button class="gros" id="next">Suivante ▶</button>
+    <span class="mut">Flèches ← → ou Espace</span>
+    <span style="flex:1"></span>
+    <button class="sec" id="proj">🖥️ Ouvrir la fenêtre de projection</button>
+    <button class="dang" id="reset">🗑️ Nouvelle séance (scores à zéro)</button>
+  </div>
+</div>
+<script src="en-ligne.js"></script>
+<script src="reseau.js"></script>
+<script src="diapos.js"></script>
+<script>
+"use strict";
+const N=DIAPOS.length,$=id=>document.getElementById(id);
+const DEBUTS=[];DIAPOS.reduce((t,d,i)=>(DEBUTS[i]=t,t+d.min),0);
+const TOTAL=DIAPOS.reduce((t,d)=>t+d.min,0);
+let n=0,debutDiapo=Date.now(),t0=null,C={dureeMission:12};
+try{const v=localStorage.getItem("seanceDebut");if(v)t0=+v}catch(e){}
+try{const d=JSON.parse(localStorage.getItem("mc-diapo")||"null");if(d){n=Math.min(N-1,d.n);debutDiapo=d.t}}catch(e){}
+const mmss=s=>{s=Math.max(0,Math.round(s));return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")};
+const fmtMin=m=>{const s=Math.round(m*60);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
+
+function plan(){
+  $("plan").innerHTML=`<div style="cursor:default;color:var(--mut);font-size:13px"><span>#</span><span>Diapo</span><span class="m">début</span><span class="m">durée</span></div>`+
+    DIAPOS.map((d,i)=>`<div data-i="${i}" class="${i===n?"cur":i<n?"fait":""}"><span>${i+1}</span><span>${d.live?"📡 ":""}${d.titre}</span><span class="m">${fmtMin(DEBUTS[i])}</span><span class="m">${d.min}′</span></div>`).join("");
+  $("plan").querySelectorAll("[data-i]").forEach(el=>el.onclick=()=>aller(+el.dataset.i,true));
+}
+function afficher(){
+  const d=DIAPOS[n];
+  $("ti").textContent=`${n+1}/${N} · ${d.titre}`;
+  $("notes").textContent=d.notes;
+  $("suiv").textContent=n<N-1?DIAPOS[n+1].titre:"— fin —";
+  plan();
+}
+function aller(k,envoyer){
+  k=Math.max(0,Math.min(N-1,k));
+  if(k!==n){n=k;debutDiapo=Date.now();afficher()}
+  if(envoyer){RESEAU.envoyerDiapo(k);if(t0===null)demarrer()}
+}
+function demarrer(){t0=Date.now();try{localStorage.setItem("seanceDebut",t0)}catch(e){}$("start").textContent="↺ Relancer le minuteur"}
+function tic(){
+  const d=DIAPOS[n],surDiapo=(Date.now()-debutDiapo)/1000;
+  $("cd").textContent=d.chrono?`⏱️ jeu : reste ${mmss((C.dureeMission||12)*60-surDiapo)}`:`sur cette diapo : ${mmss(surDiapo)} / ${fmtMin(d.min)}`;
+  $("cd").style.color=surDiapo>d.min*60?"var(--rouge)":"var(--txt)";
+  if(t0===null){$("tg").innerHTML=`00:00 <small>/ ${TOTAL}:00</small>`;return}
+  const ecoule=(Date.now()-t0)/1000;
+  $("tg").innerHTML=`${mmss(ecoule)} <small>/ ${TOTAL}:00</small>`;
+  const prevu=(DEBUTS[n]+Math.min(d.min,surDiapo/60))*60, ecart=(ecoule-prevu)/60;
+  const et=$("et");
+  if(ecart>1){et.className="etat retard";et.textContent=`En retard de ${Math.round(ecart)} min`}
+  else if(ecart<-1){et.className="etat avance";et.textContent=`En avance de ${Math.round(-ecart)} min`}
+  else{et.className="etat ok";et.textContent="Dans les temps ✔"}
+  const e=RESEAU.etat();$("cx").textContent=e===true?"🟢 OK":e===false?"🔴 coupé":"…";
+}
+RESEAU.ecouterDiapo((k,depuis)=>{k=Math.max(0,Math.min(N-1,k));if(k!==n){n=k;debutDiapo=Date.now()-depuis*1000;afficher()}});
+RESEAU.abonner(D=>{
+  $("fini").textContent=D.postes?`${D.joueurs} / ${D.postes}`:`${D.joueurs}`;
+  $("url").textContent=RESEAU.urlJeu()||D.url||"…";
+  $("ips").textContent=!RESEAU.enLigne&&D.ips&&D.ips.length>1?"Autres adresses du Mac : "+D.ips.map(a=>a+":8000").join(" · "):(RESEAU.enLigne?"Mode en ligne (GitHub Pages + ntfy.sh)":"");
+});
+const ip=$("postes");ip.value=RESEAU.getPostes()||"";ip.oninput=()=>RESEAU.setPostes(ip.value);
+$("prec").onclick=()=>aller(n-1,true);$("next").onclick=()=>aller(n+1,true);
+$("start").onclick=()=>{demarrer();aller(0,true)};
+$("proj").onclick=()=>window.open("presentation.html","projection","width=1280,height=720");
+$("copier").onclick=()=>{const t=$("url").textContent;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{$("copier").textContent="Copié ✔";setTimeout(()=>$("copier").textContent="Copier",1500)}).catch(()=>{const r=document.createRange();r.selectNode($("url"));getSelection().removeAllRanges();getSelection().addRange(r)})};
+$("reset").onclick=async()=>{if(!confirm("Remettre les scores à zéro pour une nouvelle classe ?"+(RESEAU.enLigne?"":"\n(Les scores actuels sont archivés dans le dossier data/.)")))return;
+  const r=await RESEAU.reset().catch(()=>({ok:false}));
+  alert(r.ok?"✅ Scores remis à zéro.":"❌ Impossible pour l'instant (connexion ?).");
+  try{localStorage.removeItem("seanceDebut")}catch(e){}t0=null;$("start").textContent="▶ Démarrer la séance"};
+document.addEventListener("keydown",e=>{
+  if(e.target.tagName==="INPUT")return;
+  if(["ArrowRight","PageDown"," "].includes(e.key)){e.preventDefault();aller(n+1,true)}
+  else if(["ArrowLeft","PageUp"].includes(e.key)){e.preventDefault();aller(n-1,true)}
+});
+if(t0!==null)$("start").textContent="↺ Relancer le minuteur";
+fetch("config.json").then(r=>r.json()).then(c=>C=c).catch(()=>{});
+afficher();setInterval(tic,500);
+</script>
+</body>
+</html>

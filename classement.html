@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Classement Mission Cyber</title>
+<style>
+:root{--bg:#06121a;--card:#0f2735;--line:#1d3d50;--txt:#e6f4f1;--mut:#8fb0b8;--lagon:#19e3c4;--vert:#3dff8f;--rouge:#ff4d6d;--jaune:#ffd166;--violet:#a78bfa;--mono:ui-monospace,"SF Mono",Menlo,monospace}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family:-apple-system,system-ui,sans-serif;overflow:hidden}
+canvas{position:fixed;inset:0;z-index:0;opacity:.18}
+main{position:relative;z-index:1;height:100vh;display:grid;grid-template-columns:34vw minmax(0,1fr);gap:2.2vw;padding:2.2vw}
+.gauche{display:flex;flex-direction:column;gap:1.4vw}
+h1{font:900 clamp(28px,4vw,72px)/.95 var(--mono);margin:0;text-shadow:3px 0 var(--rouge),-3px 0 var(--lagon)}
+.sous{font:600 clamp(14px,1.4vw,24px) var(--mono);color:var(--lagon);margin-top:.6vw}
+.qrs{display:flex;gap:1.2vw}
+.qr{flex:1;background:rgba(15,39,53,.85);border:2px solid var(--line);border-radius:18px;padding:1vw;text-align:center}
+.qr img{width:100%;max-width:13vw;aspect-ratio:1;image-rendering:pixelated;background:#fff;padding:.8vw;border-radius:10px;display:block;margin:0 auto}
+.qr .n{display:inline-grid;place-items:center;width:2.2vw;height:2.2vw;min-width:28px;min-height:28px;border-radius:50%;background:var(--lagon);color:#032b26;font:900 clamp(14px,1.3vw,22px) var(--mono)}
+.qr p{margin:.5vw 0 0;font-size:clamp(13px,1.2vw,22px);font-weight:700}
+.qr small{display:block;color:var(--mut);font:clamp(11px,.95vw,17px) var(--mono);margin-top:.3vw;word-break:break-all}
+.stats{display:flex;gap:1vw}
+.stat{flex:1;background:rgba(15,39,53,.85);border:1px solid var(--line);border-radius:14px;padding:.8vw 1vw}
+.stat b{display:block;font:900 clamp(24px,3vw,56px) var(--mono);color:var(--jaune)}
+.stat span{color:var(--mut);font-size:clamp(12px,1vw,18px)}
+.prof{margin-top:1vw;display:flex;gap:1.2vw;align-items:center;background:rgba(15,39,53,.85);border:1px solid var(--line);border-radius:14px;padding:.7vw 1.2vw;font-size:clamp(12px,1vw,18px)}
+.prof .l{flex:1;display:grid;grid-template-columns:1.6em 1fr auto;align-items:center;gap:.4vw}
+.prof .b{height:.8vw;min-height:8px;background:var(--line);border-radius:6px;overflow:hidden}
+.prof .b i{display:block;height:100%;background:var(--violet);transition:width .8s}
+.droite{display:flex;flex-direction:column;min-height:0;min-width:0}
+.titre{display:flex;justify-content:space-between;align-items:baseline}
+h2{font:800 clamp(22px,2.6vw,48px) var(--mono);margin:0 0 1vw;color:var(--jaune)}
+.heure{font:700 clamp(16px,1.8vw,32px) var(--mono);color:var(--mut)}
+ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.7vh;flex:1}
+li{display:grid;grid-template-columns:4vw 3vw 1fr auto;align-items:center;gap:1vw;background:rgba(15,39,53,.9);border:1px solid var(--line);border-radius:14px;padding:0 1.4vw;height:6.2vh;font-size:clamp(16px,1.9vw,36px);cursor:pointer;transition:transform .3s}
+li .r{font:900 1em var(--mono);color:var(--mut)}
+li .p{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+li .s{font:900 1em var(--mono);color:var(--lagon)}
+li:nth-child(1){border-color:#ffd166;background:linear-gradient(90deg,rgba(255,209,102,.22),rgba(15,39,53,.9))}
+li:nth-child(1) .r{color:#ffd166}li:nth-child(2) .r{color:#d8dee9}li:nth-child(3) .r{color:#e3a06b}
+li.nouveau{animation:flash 2.5s}
+@keyframes flash{0%,40%{background:rgba(61,255,143,.35);transform:scale(1.02)}}
+li.vide{opacity:.35;cursor:default}
+.ticker{margin-top:1vw;background:rgba(15,39,53,.85);border:1px solid var(--line);border-radius:14px;padding:.8vw 1.2vw;font:clamp(13px,1.2vw,22px) var(--mono);color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ticker b{color:var(--vert)}
+.toast{position:fixed;left:50%;top:3vh;transform:translateX(-50%) translateY(-200%);z-index:5;background:var(--vert);color:#03240f;font:800 clamp(18px,2.2vw,40px) var(--mono);padding:1vw 2vw;border-radius:16px;transition:transform .4s;box-shadow:0 10px 40px rgba(61,255,143,.4)}
+.toast.on{transform:translateX(-50%) translateY(0)}
+.off{position:fixed;bottom:1vw;right:1vw;z-index:5;background:var(--rouge);color:#fff;padding:.5vw 1vw;border-radius:10px;font:700 14px var(--mono);display:none}
+@media (max-width:800px){html,body{overflow:auto}main{grid-template-columns:1fr;height:auto}li{height:56px;grid-template-columns:44px 34px 1fr auto}.qr img{max-width:40vw}}
+</style>
+</head>
+<body>
+<canvas id="m"></canvas>
+<main>
+  <section class="gauche">
+    <div><h1>MISSION<br>CYBER 976</h1><div class="sous">// Sauve le réseau du lycée · découvre ton métier cyber</div></div>
+    <div class="qrs">
+      <div class="qr" id="qw"><span class="n">1</span><img id="iw" alt="QR code Wi-Fi"><p>Connecte-toi au Wi-Fi</p><small id="wn"></small></div>
+      <div class="qr"><span class="n" id="n2">2</span><img id="ij" alt="QR code du jeu"><p>Scanne et joue !</p><small id="url"></small></div>
+    </div>
+    <div class="stats"><div class="stat"><b id="nj">0</b><span>agents aujourd'hui</span></div><div class="stat"><b id="np">0</b><span>missions jouées</span></div></div>
+  </section>
+  <section class="droite">
+    <div class="titre"><h2>🏆 TOP 10 DU JOUR</h2><span class="heure" id="h"></span></div>
+    <ol id="top"></ol>
+    <div class="prof" id="prof"></div>
+    <div class="ticker" id="tk">En attente des premiers agents…</div>
+  </section>
+</main>
+<div class="toast" id="toast"></div>
+<div class="off" id="off">⚠️ Serveur injoignable</div>
+<script src="en-ligne.js"></script>
+<script src="reseau.js"></script>
+<script>
+"use strict";
+const EM={soc:["🛡️","Analyste SOC"],admin:["🌐","Admin réseaux"],crypto:["🔐","Cryptographie"],pentest:["🕵️","Pentester"],csirt:["🚨","Réponse à incident"]};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const t=Date.now();
+if(RESEAU.enLigne){const ij=document.getElementById("ij"),box=document.createElement("div");box.style.cssText="width:100%;max-width:13vw;aspect-ratio:1;background:#fff;padding:.8vw;border-radius:10px;margin:0 auto";ij.replaceWith(box);RESEAU.qr(box,RESEAU.urlJeu());}
+else{document.getElementById("ij").src="qr-jeu.png?"+t;document.getElementById("iw").src="qr-wifi.png?"+t;}
+let deja=null,qrOk=false;
+
+function toast(txt){const e=document.getElementById("toast");e.textContent=txt;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),3500)}
+
+function maj(d){
+  try{
+    document.getElementById("off").style.display=d.horsLigne?"block":"none";
+    if(!qrOk){qrOk=true;document.getElementById("url").textContent=(RESEAU.urlJeu()||d.url||"").replace(/^https?:\/\//,"");
+      if(d.wifi){document.getElementById("wn").textContent="Réseau : "+d.wifi}else{document.getElementById("qw").style.display="none";document.getElementById("n2").style.display="none"}}
+    document.getElementById("nj").textContent=d.joueurs;
+    document.getElementById("np").textContent=d.parties;
+    const cles=new Set(d.recents.map(r=>r.pseudo+r.heure));
+    const nouveaux=deja?d.recents.filter(r=>!deja.has(r.pseudo+r.heure)):[];
+    deja=cles;
+    const ol=document.getElementById("top");
+    const lignes=d.top.map((p,i)=>`<li data-p="${esc(p.pseudo)}" class="${nouveaux.some(n=>n.pseudo===p.pseudo)?"nouveau":""}"><span class="r">${i<3?["🥇","🥈","🥉"][i]:"#"+(i+1)}</span><span title="${EM[p.profil][1]}">${EM[p.profil][0]}</span><span class="p">${esc(p.pseudo)}</span><span class="s">${p.score}</span></li>`);
+    while(lignes.length<10)lignes.push(`<li class="vide"><span class="r">#${lignes.length+1}</span><span></span><span class="p">— place libre —</span><span></span></li>`);
+    ol.innerHTML=lignes.join("");
+    ol.querySelectorAll("li[data-p]").forEach(li=>li.onclick=async()=>{
+      if(!confirm("Masquer « "+li.dataset.p+" » du classement ? (pseudo inapproprié)"))return;
+      await RESEAU.masquer(li.dataset.p);});
+    const tot=Object.values(d.profils).reduce((a,b)=>a+b,0)||1;
+    document.getElementById("prof").innerHTML="<b style='white-space:nowrap'>Profils<br>du jour</b>"+Object.entries(d.profils).map(([k,v])=>`<div class="l"><span>${EM[k][0]}</span><div><div style="font-size:.85em">${EM[k][1]}</div><div class="b"><i style="width:${Math.round(v/tot*100)}%"></i></div></div><b style="text-align:right">${v}</b></div>`).join("");
+    if(d.recents.length)document.getElementById("tk").innerHTML="📡 Derniers agents : "+d.recents.map(r=>`<b>${esc(r.pseudo)}</b> ${r.score} pts ${EM[r.profil][0]}`).join("  ·  ");
+    nouveaux.slice(0,1).forEach(n=>toast(`🚀 ${n.pseudo} : ${n.score} pts !`));
+  }catch(e){document.getElementById("off").style.display="block"}
+}
+RESEAU.abonner(maj);
+setInterval(()=>{document.getElementById("h").textContent=new Date().toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})},1000);
+
+/* pluie de code en fond */
+const c=document.getElementById("m"),x=c.getContext("2d");let cols=[];
+function rs(){c.width=innerWidth;c.height=innerHeight;cols=Array(Math.ceil(c.width/18)).fill(0).map(()=>Math.random()*c.height/18|0)}
+rs();addEventListener("resize",rs);
+const ch="01アイウエオカキクケコ976CYBER<>{}#$";
+setInterval(()=>{x.fillStyle="rgba(6,18,26,.12)";x.fillRect(0,0,c.width,c.height);x.fillStyle="#19e3c4";x.font="16px monospace";
+  cols.forEach((y,i)=>{x.fillText(ch[Math.random()*ch.length|0],i*18,y*18);cols[i]=y*18>c.height&&Math.random()>.97?0:y+1})},70);
+</script>
+</body>
+</html>

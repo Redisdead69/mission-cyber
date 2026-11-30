@@ -1,0 +1,506 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#06121a">
+<title>Mission Cyber 976</title>
+<style>
+:root{
+  --bg:#06121a; --bg2:#0b1f2b; --card:#0f2735; --line:#1d3d50;
+  --txt:#e6f4f1; --mut:#8fb0b8; --lagon:#19e3c4; --vert:#3dff8f;
+  --rouge:#ff4d6d; --jaune:#ffd166; --violet:#a78bfa;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.45 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif}
+body{min-height:100vh;background:
+  radial-gradient(120% 60% at 50% -10%,#0f3b4a 0%,transparent 60%),
+  repeating-linear-gradient(0deg,rgba(25,227,196,.035) 0 1px,transparent 1px 3px),var(--bg)}
+#app{max-width:520px;margin:0 auto;padding:12px 16px 40px}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0 12px;font-family:var(--mono);font-size:13px;color:var(--mut)}
+header b{color:var(--lagon)}
+header>span{white-space:nowrap}header>span:first-child{overflow:hidden;text-overflow:ellipsis;min-width:0}
+.dots{display:flex;gap:4px;flex:0 0 auto}.dots i{width:15px;height:6px;border-radius:3px;background:var(--line)}
+.dots i.ok{background:var(--lagon)}.dots i.now{background:var(--jaune);animation:pulse 1s infinite alternate}
+@keyframes pulse{to{opacity:.4}}
+h1,h2,h3{margin:.2em 0 .4em;line-height:1.15}
+h2{font-size:22px}h3{font-size:17px}
+.card{background:linear-gradient(180deg,var(--card),var(--bg2));border:1px solid var(--line);border-radius:16px;padding:18px;margin:12px 0;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.tag{display:inline-block;font:700 12px var(--mono);letter-spacing:.08em;color:var(--bg);background:var(--lagon);padding:3px 8px;border-radius:6px;text-transform:uppercase}
+.mut{color:var(--mut)}.small{font-size:13px}.center{text-align:center}
+.mono{font-family:var(--mono)}
+button,.btn{appearance:none;border:0;border-radius:12px;font:700 17px/1.2 inherit;font-family:inherit;padding:15px 18px;width:100%;margin:6px 0;cursor:pointer;
+  background:var(--lagon);color:#032b26;box-shadow:0 4px 0 #0c8f7b;transition:transform .08s}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #0c8f7b}
+button.sec{background:transparent;color:var(--txt);border:1.5px solid var(--line);box-shadow:none;font-weight:600}
+button.ghost{background:none;box-shadow:none;color:var(--mut);font-weight:500;font-size:14px;text-decoration:underline;padding:8px}
+button.danger{background:var(--rouge);color:#fff;box-shadow:0 4px 0 #a11f39}
+button.okk{background:var(--vert);color:#03240f;box-shadow:0 4px 0 #1c9c52}
+button:disabled{opacity:.45}
+.row{display:flex;gap:10px}.row>*{flex:1}
+input{width:100%;font:600 18px var(--mono);padding:14px;border-radius:12px;border:1.5px solid var(--line);background:#04101a;color:var(--txt);outline:none}
+input:focus{border-color:var(--lagon)}
+label{display:block;font-weight:700;margin:14px 0 6px}
+/* accueil */
+.glitch{font:900 44px/0.95 var(--mono);letter-spacing:-.02em;text-align:center;margin:18px 0 6px;color:var(--txt);position:relative;text-shadow:2px 0 var(--rouge),-2px 0 var(--lagon);animation:gl 3s infinite}
+@keyframes gl{0%,92%,100%{text-shadow:2px 0 var(--rouge),-2px 0 var(--lagon)}94%{text-shadow:-5px 0 var(--rouge),5px 0 var(--lagon);transform:skewX(-4deg)}96%{text-shadow:4px 0 var(--rouge),-4px 0 var(--lagon);transform:skewX(3deg)}}
+.alerte{border:1.5px solid var(--rouge);background:rgba(255,77,109,.1);color:#ffd5dd;border-radius:12px;padding:10px 12px;font-weight:700;text-align:center;animation:blink 1.2s infinite alternate}
+@keyframes blink{to{background:rgba(255,77,109,.22)}}
+/* messages */
+.phone{background:#0a1820;border:1px solid var(--line);border-radius:18px;padding:12px}
+.appbar{font:600 12px var(--mono);color:var(--mut);display:flex;justify-content:space-between;margin-bottom:8px}
+.bulle{background:#1b3443;border-radius:4px 16px 16px 16px;padding:12px 14px;font-size:16px}
+.ctx{font-size:13px;color:var(--jaune);margin-top:8px}
+.fb{border-radius:12px;padding:12px 14px;margin-top:12px;font-size:15px;animation:pop .25s}
+.fb.bon{background:rgba(61,255,143,.12);border:1px solid var(--vert)}
+.fb.faux{background:rgba(255,77,109,.12);border:1px solid var(--rouge)}
+@keyframes pop{from{transform:scale(.95);opacity:0}}
+.opt{display:block;text-align:left;font-family:var(--mono);font-weight:600;font-size:16px;background:#04101a;color:var(--txt);border:1.5px solid var(--line);box-shadow:none}
+.opt.bon{border-color:var(--vert);background:rgba(61,255,143,.12)}
+.opt.faux{border-color:var(--rouge);background:rgba(255,77,109,.12)}
+.meter{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:4px 0 8px}
+.meter i{display:block;height:100%;width:0;transition:width 1s}
+/* césar */
+.cipher{font:700 20px/1.4 var(--mono);letter-spacing:.08em;text-align:center;padding:12px;border-radius:10px;background:#04101a;border:1px dashed var(--line);word-break:break-word}
+.dec{color:var(--vert)}
+input[type=range]{padding:0;height:44px;background:none;border:0;accent-color:var(--lagon)}
+/* faux navigateur */
+.nav{border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#f4f6f8;color:#1b2b34}
+.nav .bar{background:#dde3e8;padding:8px 10px;font:12px var(--mono);display:flex;gap:6px;align-items:center}
+.nav .bar span{background:#fff;border-radius:6px;padding:4px 8px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nav .page{padding:16px}
+.nav input{background:#fff;color:#1b2b34;border-color:#c8d2da;font-size:16px;padding:10px}
+.nav button{background:#2563eb;color:#fff;box-shadow:none;padding:11px}
+.src{font:12.5px/1.5 var(--mono);background:#0d1117;color:#c9d1d9;padding:12px;border-radius:10px;overflow-x:auto;white-space:pre;margin-top:10px}
+.src .c{color:#e3b341}.src .t{color:#7ee787}.src .hl{background:rgba(255,209,102,.25);outline:1px solid var(--jaune)}
+.flag{font:800 18px var(--mono);color:var(--vert);text-align:center;padding:14px;border:2px dashed var(--vert);border-radius:12px;margin:10px 0}
+/* incident */
+.ecran-rancon{background:#2a0008;border:2px solid var(--rouge);color:#ffb3c1;font:700 14px/1.4 var(--mono);padding:14px;border-radius:12px;text-align:center}
+.act{display:flex;align-items:center;gap:10px;text-align:left;font-weight:600;font-size:16px;background:#04101a;color:var(--txt);border:1.5px solid var(--line);box-shadow:none}
+.act .n{flex:0 0 28px;height:28px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font:800 14px var(--mono)}
+.act.done{border-color:var(--vert);background:rgba(61,255,143,.1)}.act.done .n{background:var(--vert);color:#03240f;border-color:var(--vert)}
+.shake{animation:shake .35s;border-color:var(--rouge)!important}
+@keyframes shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+/* fin */
+.big{font:900 56px var(--mono);color:var(--lagon);text-align:center;line-height:1}
+.profil{text-align:center;border:2px solid var(--violet);background:radial-gradient(100% 80% at 50% 0%,rgba(167,139,250,.25),transparent 70%),var(--card)}
+.profil .em{font-size:64px;line-height:1.1;animation:pop .6s}
+.timeline{position:relative;margin:8px 0 0 10px;padding-left:22px;border-left:2px dashed var(--line)}
+.timeline .st{position:relative;margin:0 0 18px}
+.timeline .st:before{content:"";position:absolute;left:-30px;top:3px;width:14px;height:14px;border-radius:50%;background:var(--bg);border:3px solid var(--lagon)}
+.timeline .st.moi:before{border-color:var(--jaune);background:var(--jaune);box-shadow:0 0 12px var(--jaune)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{font-size:13px;padding:5px 9px;border-radius:999px;border:1px solid var(--line);background:#04101a}
+.chip.top{border-color:var(--lagon);color:var(--lagon)}
+.coffre{text-align:center;border:2px solid var(--jaune);background:rgba(255,209,102,.08)}
+.code{font:900 44px var(--mono);letter-spacing:.3em;color:var(--jaune)}
+.barre{display:grid;grid-template-columns:1fr 70px;gap:6px;align-items:center;font-size:14px;margin:4px 0}
+.fade{animation:pop .3s}
+ul.ref{padding-left:20px;margin:6px 0}ul.ref li{margin:6px 0}
+@media (min-width:900px) and (pointer:fine){html,body{font-size:18px}#app{max-width:640px;padding-top:24px}h2{font-size:26px}.bulle,.opt,.act{font-size:18px}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="en-ligne.js"></script>
+<script src="reseau.js"></script>
+<script>
+"use strict";
+/* ================== CONFIGURATION (modifiable dans config.json) ================== */
+const DEF={formation:"CS Cybersécurité",lycee:"LPO de Dembeni",duree:"1 an après le bac",
+  admission:"Être titulaire d'un bac",contact:"Viens nous poser tes questions au stand CS Cybersécurité !",
+  codeCoffre:"1976",seuilCoffre:600};
+let CFG={...DEF};
+fetch("config.json").then(r=>r.json()).then(c=>{CFG={...DEF,...c}}).catch(()=>{});
+
+/* ================== DONNÉES ================== */
+const PROFILS={
+  soc:{nom:"Analyste SOC",emoji:"🛡️",ep:"Arnaque ou pas ?",
+    desc:"Tu as l'œil pour repérer ce qui cloche. Dans un SOC (centre de surveillance de la sécurité), tu surveilles les alertes et tu bloques les attaques avant qu'elles fassent des dégâts.",
+    pours:["BTS SIO option SISR","BUT R&T parcours Cybersécurité"]},
+  admin:{nom:"Administrateur·rice systèmes et réseaux",emoji:"🌐",ep:"Crack-o-mètre",
+    desc:"Tu construis des réseaux solides et bien protégés : comptes, mots de passe, pare-feu, sauvegardes. Sans toi, pas d'internet au lycée ni dans l'entreprise !",
+    pours:["BTS CIEL option A (Informatique et réseaux)","BTS SIO option SISR"]},
+  crypto:{nom:"Spécialiste en cryptographie",emoji:"🔐",ep:"Message codé",
+    desc:"Les codes secrets n'ont pas de secret pour toi. Le chiffrement protège tes messages, tes paiements par carte et les données sensibles des entreprises.",
+    pours:["BUT Informatique (parcours applications sécurisées)","BUT R&T parcours Cybersécurité"]},
+  pentest:{nom:"Pentester (hacker éthique)",emoji:"🕵️",ep:"Trouve le flag",
+    desc:"Tu penses comme un pirate… mais du bon côté. Les entreprises te demandent d'attaquer leurs systèmes (avec leur autorisation !) pour trouver les failles avant les vrais pirates.",
+    pours:["BUT R&T parcours Cybersécurité","BTS SIO option SLAM (développement sécurisé)"]},
+  csirt:{nom:"Technicien·ne en réponse à incident",emoji:"🚨",ep:"Alerte intrusion",
+    desc:"Quand une cyberattaque frappe, tu gardes ton sang-froid : tu isoles, tu analyses et tu remets tout en marche. Ce sont les « pompiers de la cyber ».",
+    pours:["BTS CIEL option A (Informatique et réseaux)","BUT R&T parcours Cybersécurité"]},
+};
+const BACS=[["Bac pro CIEL","la voie la plus directe",1],["Bac pro MELEC","",0],["Bac STI2D option SIN","(ou EE / ITEC)",0],["Bac général spé NSI","",0],["Bac général spé SI","",0]];
+const POURSUITES=["BTS CIEL option A (Informatique et réseaux)","BTS CIEL option B (Électronique et réseaux)","BTS SIO option SISR","BTS SIO option SLAM (développement sécurisé)","BUT R&T parcours Cybersécurité","BUT Informatique (parcours applications sécurisées)"];
+
+const MSGS=[
+  {app:"SMS",de:"+33 7 56 12 98 40",txt:"Colissimo : votre colis est bloqué. Réglez 1,99 € de frais de livraison ici : colis-suivi-livraison.info",arn:true,
+   pk:"Faux site + petits frais = vol de ta carte bancaire. Un transporteur ne te fait pas payer par un lien dans un SMS."},
+  {app:"Notification",de:"Appli Pronote",txt:"Nouvelle note disponible en mathématiques.",arn:false,
+   pk:"Fiable : ça vient de l'appli officielle, il n'y a aucun lien et on ne te demande rien."},
+  {app:"WhatsApp",de:"Numéro inconnu",txt:"Coucou c'est maman 😘 j'ai cassé mon téléphone, c'est mon nouveau numéro. Tu peux m'envoyer le code que tu vas recevoir par SMS ?",arn:true,
+   pk:"Arnaque classique ! Appelle ta mère sur son ancien numéro pour vérifier. On ne donne JAMAIS un code reçu par SMS."},
+  {app:"SMS",de:"CAF",txt:"Vous avez droit à un remboursement de 245,80 €. Confirmez vos coordonnées bancaires avant 24h : caf-remboursement.net",arn:true,
+   pk:"Urgence + argent + lien bizarre = arnaque. Le vrai site de la CAF, c'est caf.fr."},
+  {app:"SMS",de:"Instagram",txt:"Ton code de connexion Instagram est 482 913. Ne le partage avec personne.",ctx:"💡 Tu viens toi-même de te connecter à Instagram.",arn:false,
+   pk:"Fiable : c'est toi qui as demandé ce code et on ne te demande rien… mais garde-le pour toi !"},
+  {app:"Snapchat",de:"Team Snapchat ✔️",txt:"Ton compte va être supprimé pour activité suspecte. Envoie-nous ton code de vérification pour le garder.",arn:true,
+   pk:"Le vrai Snapchat ne te demande jamais ton code. Celui qui l'a peut voler ton compte."},
+];
+const MDP=[
+  {q:"Quel mot de passe est le plus solide ?",o:["Dembeni2008","Mangrove!Lagon7Zébu"],ok:1,f:[[15,"quelques minutes"],[100,"des siècles"]],
+   pk:"Ta ville ou ton année de naissance, les pirates les testent en premier. Plus c'est long et imprévisible, mieux c'est."},
+  {q:"Et maintenant ?",o:["P@ssw0rd!","cocotier-boutre-maki-42"],ok:1,f:[[10,"quelques secondes"],[95,"des siècles"]],
+   pk:"Remplacer « a » par « @ », les pirates connaissent l'astuce. 4 mots au hasard, c'est long ET facile à retenir."},
+  {q:"Combien de temps faut-il à un ordinateur pour trouver « 123456 » ?",o:["Moins d'1 seconde","1 jour","1 an"],ok:0,
+   pk:"C'est le mot de passe le plus utilisé au monde : il est en tête de toutes les listes des pirates."},
+  {q:"Ton mot de passe Insta est super solide. Tu le réutilises pour ta messagerie ?",o:["Oui, il est solide","Non : un mot de passe différent par compte"],ok:1,
+   pk:"Si un site se fait pirater, les pirates essaient ton mot de passe partout. Un compte = un mot de passe."},
+];
+const CESAR_CLAIR="LE MOT DE PASSE EST MAKI", CESAR_K=7;
+const cesar=(s,k)=>s.replace(/[A-Z]/g,c=>String.fromCharCode((c.charCodeAt(0)-65+k+52)%26+65));
+const ACTIONS=[
+  {t:"🔌 Débrancher le PC du réseau (câble et Wi-Fi)",o:1},
+  {t:"📢 Prévenir le responsable informatique",o:2},
+  {t:"🔍 Analyser : comment le virus est-il entré ?",o:3},
+  {t:"💾 Restaurer les fichiers depuis une sauvegarde",o:4},
+  {t:"💸 Payer la rançon",o:0},
+];
+const INTERETS=[
+  ["soc","👀 Surveiller et repérer ce qui cloche"],
+  ["admin","🛠️ Installer et configurer des ordis et des réseaux"],
+  ["crypto","🧩 Résoudre des énigmes et des codes secrets"],
+  ["pentest","🕵️ Chercher la faille, comme un détective"],
+  ["csirt","🚒 Agir vite quand il y a une urgence"],
+];
+
+const NIVEAU=[
+  {q:"Que représente « 192.168.1.10 » ?",o:["L'adresse IP d'un appareil sur un réseau local","L'adresse d'un site web","Le numéro de série d'un ordinateur","Le code PIN d'une carte SIM"],ok:0,
+   pk:"C'est une adresse IP : comme une adresse postale, elle permet de trouver un appareil sur le réseau. Les adresses en 192.168.x.x sont celles des réseaux locaux (maison, lycée…)."},
+  {q:"Quel appareil relie le réseau de la maison à internet ?",o:["Un switch","Un routeur (la box)","Un écran","Une clé USB"],ok:1,
+   pk:"Le routeur (ta box internet) fait le lien entre ton réseau local et internet. Le switch, lui, relie les appareils entre eux dans le même réseau."},
+  {q:"Que veut dire le « S » de HTTPS ?",o:["Super","Serveur","Sécurisé : la connexion est chiffrée","Simple"],ok:2,
+   pk:"HTTPS = HTTP Sécurisé. Les échanges entre ton téléphone et le site sont chiffrés : personne ne peut les lire en chemin. Mais attention : un faux site peut aussi être en HTTPS !"},
+  {q:"Quelle commande permet de vérifier qu'un ordinateur répond sur le réseau ?",o:["ping","print","copy","exit"],ok:0,
+   pk:"La commande ping envoie un petit message à une machine et attend sa réponse. C'est le premier réflexe d'un technicien réseau pour diagnostiquer une panne."},
+  {q:"Un réseau noté « /24 » a pour masque :",o:["255.0.0.0","255.255.0.0","255.255.255.0","255.255.255.255"],ok:2,
+   pk:"/24 = les 24 premiers bits sont à 1 → 255.255.255.0. On peut y mettre jusqu'à 254 appareils. C'est une notion qu'on travaille en bac pro CIEL et en CS Cybersécurité."},
+];
+const NIVEAUX=[[0,"🌱","Découverte","Tu débutes, et c'est très bien : tout s'apprend ! Le bac pro CIEL ou la spé NSI sont un super point de départ."],
+  [2,"⚡","Initié·e","Tu as déjà de bonnes bases en informatique et réseaux. Continue comme ça, la cyber est faite pour les curieux !"],
+  [4,"🚀","Confirmé·e","Impressionnant ! Tu maîtrises déjà des notions de technicien réseau. Tu as le profil pour la CS Cybersécurité."]];
+const niveauDe=n=>NIVEAUX.filter(x=>n>=x[0]).pop();
+
+/* ================== ÉTAT ================== */
+const S={pseudo:"",res:{},t0:0,interet:null,envoye:false};
+const app=document.getElementById("app");
+const $=s=>app.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const vib=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
+const ORDRE=["soc","admin","crypto","pentest","csirt"];
+const pts=()=>ORDRE.concat("niveau").reduce((s,k)=>s+Math.round((S.res[k]||0)*200),0)+(S.bonus||0);
+
+function ecran(etape,html){
+  const dots=[0,1,2,3,4,5].map(i=>`<i class="${i<etape-1?"ok":i===etape-1?"now":""}"></i>`).join("");
+  app.innerHTML=(etape?`<header><span>AGENT <b>${esc(S.pseudo)}</b></span><span class="dots">${dots}</span><span><b>${pts()}</b> pts</span></header>`:"")
+    +`<div class="fade">${html}</div>`;
+  window.scrollTo(0,0);
+}
+function briefing(n,emoji,titre,mission,suite){
+  ecran(n,`<div class="card center"><span class="tag">${n>5?"Épreuve bonus":"Épreuve "+n+"/5"}</span>
+    <div style="font-size:60px;margin:10px 0">${emoji}</div><h2>${titre}</h2><p>${mission}</p>
+    <button id="go">C'est parti ▶</button></div>`);
+  $("#go").onclick=suite;
+}
+
+/* ================== ACCUEIL ================== */
+function accueil(){
+  ecran(0,`<div class="glitch">MISSION<br>CYBER 976</div>
+  <p class="center mut mono small" style="margin-top:0">// ${esc(CFG.formation)} · ${esc(CFG.lycee)}</p>
+  <div class="alerte">⚠️ ALERTE : le réseau du lycée est attaqué !</div>
+  <div class="card">
+    <p style="margin-top:0">Réussis les <b>5 épreuves</b> pour le sauver… et découvre <b>quel métier de la cybersécurité</b> est fait pour toi.</p>
+    <label for="pseudo">Ton nom d'agent</label>
+    <input id="pseudo" maxlength="14" placeholder="ex : Maki_Hacker" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <p class="small mut">👉 Invente un pseudo, pas ton vrai nom. C'est déjà le réflexe n°1 en cyber 😉</p>
+    <button id="go" disabled>Lancer la mission ▶</button>
+    <p class="small mut center" style="margin:6px 0 0">⏱️ environ 3 minutes + 1 épreuve bonus</p>
+  </div>
+  <button class="ghost" id="info">Je veux juste les infos sur la formation →</button>`);
+  const inp=$("#pseudo"),go=$("#go");
+  inp.value=S.pseudo;
+  const chk=()=>go.disabled=inp.value.trim().length<2;chk();
+  inp.oninput=chk;
+  inp.onkeydown=e=>{if(e.key==="Enter"&&!go.disabled)go.click()};
+  go.onclick=()=>{S.pseudo=inp.value.trim().slice(0,14);S.res={};S.bonus=0;S.niveauBons=0;S.interet=null;S.envoye=false;S.t0=Date.now();e1()};
+  $("#info").onclick=()=>infos();
+}
+
+/* ================== ÉPREUVE 1 : ARNAQUE OU PAS ================== */
+function e1(){
+  briefing(1,"🎣","Arnaque ou pas ?","Les pirates envoient de faux messages pour voler des comptes et de l'argent. Pour chaque message : <b>arnaque</b> ou <b>fiable</b> ?",()=>q(0,0));
+  function q(i,bons){
+    if(i>=MSGS.length){S.res.soc=bons/MSGS.length;return e2()}
+    const m=MSGS[i];
+    ecran(1,`<p class="mut small mono">Message ${i+1}/${MSGS.length}</p>
+      <div class="phone"><div class="appbar"><span>📱 ${m.app}</span><span>${esc(m.de)}</span></div>
+      <div class="bulle">${esc(m.txt)}</div>${m.ctx?`<div class="ctx">${m.ctx}</div>`:""}</div>
+      <div class="row" id="rep" style="margin-top:12px"><button class="danger" data-a="1">🚩 ARNAQUE</button><button class="okk" data-a="0">✅ FIABLE</button></div>
+      <div id="fb"></div>`);
+    app.querySelectorAll("#rep button").forEach(b=>b.onclick=()=>{
+      const juste=(b.dataset.a==="1")===m.arn; if(!juste)vib(200);
+      $("#rep").outerHTML=`<div class="fb ${juste?"bon":"faux"}"><b>${juste?"✅ Bien vu !":"❌ Raté !"} ${m.arn?"C'était une arnaque.":"C'était fiable."}</b><br>${m.pk}</div><button id="nx">Suivant →</button>`;
+      $("#nx").onclick=()=>q(i+1,bons+(juste?1:0));
+    });
+  }
+}
+
+/* ================== ÉPREUVE 2 : CRACK-O-MÈTRE ================== */
+function e2(){
+  briefing(2,"🔑","Crack-o-mètre","Les pirates utilisent des ordinateurs qui testent <b>des milliards de mots de passe par seconde</b>. Choisis bien !",()=>q(0,0));
+  function q(i,bons){
+    if(i>=MDP.length){S.res.admin=bons/MDP.length;return e3()}
+    const d=MDP[i];
+    ecran(2,`<p class="mut small mono">Question ${i+1}/${MDP.length}</p><div class="card"><h3>${d.q}</h3>
+      <div id="opts">${d.o.map((o,j)=>`<button class="opt" data-j="${j}">${esc(o)}<div class="meter" style="display:none"><i></i></div><span class="small mut tps"></span></button>`).join("")}</div>
+      <div id="fb"></div></div>`);
+    const btns=[...app.querySelectorAll(".opt")];
+    btns.forEach(b=>b.onclick=()=>{
+      if($("#nx"))return;
+      const j=+b.dataset.j,juste=j===d.ok; if(!juste)vib(200);
+      btns.forEach((x,k)=>{x.disabled=false;x.style.pointerEvents="none";
+        if(k===d.ok)x.classList.add("bon");else if(k===j)x.classList.add("faux");
+        if(d.f){const m=x.querySelector(".meter");m.style.display="block";const [p,t]=d.f[k];
+          const i2=m.firstChild;i2.style.background=p>50?"var(--vert)":"var(--rouge)";
+          setTimeout(()=>i2.style.width=p+"%",50);x.querySelector(".tps").textContent="⏱️ temps pour le cracker : "+t;}});
+      $("#fb").innerHTML=`<div class="fb ${juste?"bon":"faux"}"><b>${juste?"✅ Exact !":"❌ Pas tout à fait…"}</b><br>${d.pk}</div><button id="nx">Suivant →</button>`;
+      $("#nx").onclick=()=>q(i+1,bons+(juste?1:0));
+    });
+  }
+}
+
+/* ================== ÉPREUVE 3 : MESSAGE CODÉ ================== */
+function e3(){
+  briefing(3,"🔐","Message codé","Le pirate a laissé un message <b>chiffré avec le code César</b> : chaque lettre est décalée dans l'alphabet. Tourne la roue pour le déchiffrer !",etapeA);
+  const chiffre=cesar(CESAR_CLAIR,CESAR_K);
+  let note=0;
+  function etapeA(){
+    ecran(3,`<div class="card"><p class="mut small mono" style="margin-top:0">📡 MESSAGE INTERCEPTÉ</p>
+      <div class="cipher">${chiffre}</div>
+      <label>🎡 Décalage : <span id="kv" class="mono" style="color:var(--lagon)">0</span></label>
+      <input type="range" id="k" min="0" max="25" value="0">
+      <p class="mut small mono" style="margin:4px 0">MESSAGE DÉCHIFFRÉ :</p>
+      <div class="cipher dec" id="dec">${chiffre}</div>
+      <p class="small mut">A→B→C… Fais glisser jusqu'à ce que le message veuille dire quelque chose.</p>
+      <h3>Quel est le mot de passe caché ?</h3>
+      <div class="row" style="flex-wrap:wrap" id="opts">${["ZEBU","MAKI","LAGON","BOUTRE"].map(o=>`<button class="opt" style="flex:1 1 40%;text-align:center" data-o="${o}">${o}</button>`).join("")}</div>
+      <div id="fb"></div></div>`);
+    const k=$("#k");
+    k.oninput=()=>{$("#kv").textContent=k.value;$("#dec").textContent=cesar(chiffre,-k.value)};
+    app.querySelectorAll("#opts .opt").forEach(b=>b.onclick=()=>{
+      if($("#nx"))return;
+      const juste=b.dataset.o==="MAKI"; if(!juste)vib(200);
+      b.classList.add(juste?"bon":"faux"); if(juste)note+=0.7;
+      k.value=CESAR_K;k.oninput();
+      $("#fb").innerHTML=`<div class="fb ${juste?"bon":"faux"}"><b>${juste?"✅ Déchiffré !":"❌ Raté !"}</b> Avec un décalage de ${CESAR_K}, on lit : « ${CESAR_CLAIR} ».<br>Jules César utilisait déjà cette méthode il y a 2000 ans. Aujourd'hui, le chiffrement est bien plus solide : il protège tes messages et tes paiements.</div><button id="nx">Suivant →</button>`;
+      $("#nx").onclick=etapeB;
+    });
+  }
+  function etapeB(){
+    ecran(3,`<div class="card"><h3>Dernier message intercepté :</h3><div class="cipher">Q1lCRVI=</div>
+      <p>Le <b>« = »</b> à la fin est un indice… Ce message est :</p>
+      <div id="opts">${["Encodé en Base64","Écrit en morse","Chiffré avec le code César"].map((o,j)=>`<button class="opt" data-j="${j}">${o}</button>`).join("")}</div><div id="fb"></div></div>`);
+    app.querySelectorAll("#opts .opt").forEach(b=>b.onclick=()=>{
+      if($("#nx"))return;
+      const juste=b.dataset.j==="0"; if(!juste)vib(200); if(juste)note+=0.3;
+      b.classList.add(juste?"bon":"faux");
+      $("#fb").innerHTML=`<div class="fb ${juste?"bon":"faux"}"><b>${juste?"✅ Bravo !":"❌ C'était du Base64."}</b> Décodé, ça donne : <b class="mono">CYBER</b>.<br>Attention : le Base64 n'est <u>pas</u> un chiffrement, n'importe qui peut le décoder. Les pros en cyber savent faire la différence.</div><button id="nx">Suivant →</button>`;
+      $("#nx").onclick=()=>{S.res.crypto=note;e4()};
+    });
+  }
+}
+
+/* ================== ÉPREUVE 4 : TROUVE LE FLAG ================== */
+function e4(){
+  briefing(4,"🕵️","Trouve le flag","Tu es <b>hacker éthique</b> : le lycée t'autorise à tester la sécurité de son intranet. Le développeur a laissé une erreur… Trouve le mot de passe admin et connecte-toi !",jeu);
+  function jeu(){
+    let erreurs=0,indice=false,source=false;const debut=Date.now();
+    ecran(4,`<div class="nav"><div class="bar">🔒<span>intranet.lycee-cyber.local/admin</span></div>
+      <div class="page"><h3 style="margin-top:0">🏫 Intranet du lycée — Admin</h3>
+      <label style="margin-top:6px">Identifiant</label><input value="admin" readonly>
+      <label>Mot de passe</label><input id="mdp" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="••••••••">
+      <button id="cx" style="margin-top:10px">Connexion</button><div id="msg" class="small" style="min-height:20px;color:#c81e3a;font-weight:700"></div></div></div>
+      <div class="row" style="margin-top:10px"><button class="sec" id="vs">&lt;/&gt; Voir le code source</button></div>
+      <div id="srcz"></div>
+      <div class="row"><button class="ghost" id="ind">💡 Indice (−40 pts)</button><button class="ghost" id="pass" style="visibility:hidden">Passer</button></div>`);
+    setTimeout(()=>{const p=$("#pass");if(p)p.style.visibility="visible"},45000);
+    const montrerSource=()=>{source=true;$("#srcz").innerHTML=`<div class="src">${esc(`<!DOCTYPE html>
+<html>
+<head>
+  <title>Intranet du lycée</title>
+</head>
+<body>
+  <h1>Intranet du lycée - Admin</h1>
+  <form action="/login" method="post">
+    <input name="user" value="admin">
+    <input name="mdp" type="password">
+    <button>Connexion</button>
+  </form>
+`)}<span class="c ${indice?"hl":""}">${esc(`  <!-- TODO : à effacer !
+  mdp admin = maki976 -->`)}</span>${esc(`
+</body>
+</html>`)}</div>`;$("#srcz").scrollIntoView({behavior:"smooth",block:"center"})};
+    $("#vs").onclick=montrerSource;
+    $("#ind").onclick=()=>{if(indice)return;indice=true;$("#ind").textContent="💡 Indice : cherche les commentaires entre <!-- et --> dans le code source.";montrerSource()};
+    const essai=()=>{
+      const v=$("#mdp").value.trim().toLowerCase();
+      if(!v)return;
+      if(v==="maki976"){fin(Math.max(60,200-(indice?40:0)-erreurs*25)/200);}
+      else{erreurs++;vib(200);$("#mdp").classList.add("shake");setTimeout(()=>$("#mdp")&&$("#mdp").classList.remove("shake"),400);
+        $("#msg").textContent="⛔ Accès refusé"+(source?"":" · Indice : regarde le code source de la page…");}
+    };
+    $("#cx").onclick=essai;$("#mdp").onkeydown=e=>{if(e.key==="Enter")essai()};
+    $("#pass").onclick=()=>fin(0);
+  }
+  function fin(r){
+    S.res.pentest=r;
+    ecran(4,`<div class="card center">${r?`<h2>🎉 Accès admin obtenu !</h2><div class="flag">FLAG{H4CK3R_3TH1QU3_976}</div>`:`<h2>Le mot de passe était « maki976 »</h2><p class="mut">Il était caché dans un commentaire du code source.</p>`}
+      <div class="fb bon" style="text-align:left">🧠 <b>La faille :</b> le développeur avait oublié le mot de passe dans le code de la page. N'importe qui pouvait le lire !<br><br>⚖️ <b>Le pentester</b> trouve ces failles et les signale <u>avant</u> les pirates, <b>toujours avec une autorisation écrite</b>. Sans autorisation, s'introduire dans un système est un délit puni par la loi (article 323-1 du Code pénal).</div>
+      <button id="nx">Suivant →</button></div>`);
+    $("#nx").onclick=e5;
+  }
+}
+
+/* ================== ÉPREUVE 5 : ALERTE INTRUSION ================== */
+function e5(){
+  briefing(5,"🚨","Alerte intrusion","Un PC de la salle info vient d'être attaqué par un <b>rançongiciel</b>. Touche les <b>bonnes actions dans le bon ordre</b>. Attention aux pièges !",jeu);
+  function jeu(){
+    let etape=1,erreurs=0;
+    ecran(5,`<div class="ecran-rancon">☠️ VOS FICHIERS SONT CHIFFRÉS ☠️<br>Payez 500 € en bitcoins sous 48h<br>pour les récupérer.</div>
+      <p class="small mut">Touche l'action n°<b id="et">1</b> :</p>
+      <div id="acts">${shuffle(ACTIONS).map(a=>`<button class="act" data-o="${a.o}"><span class="n">?</span><span>${a.t}</span></button>`).join("")}</div><div id="fb"></div>`);
+    app.querySelectorAll(".act").forEach(b=>b.onclick=()=>{
+      if(b.classList.contains("done")||etape>4)return;
+      const o=+b.dataset.o;
+      if(o===etape){b.classList.add("done");b.querySelector(".n").textContent=etape;etape++;$("#fb").innerHTML="";
+        if(etape>4)return setTimeout(fin,600);$("#et").textContent=etape;}
+      else{erreurs++;vib(200);b.classList.remove("shake");void b.offsetWidth;b.classList.add("shake");
+        $("#fb").innerHTML=`<div class="fb faux">${o===0?"💸 <b>Jamais !</b> Rien ne garantit que tu récupères tes fichiers, et tu finances les pirates.":"⏳ Pas encore… quelle est l'action la plus urgente maintenant ?"}</div>`;}
+    });
+    function fin(){
+      S.res.csirt=Math.max(40,200-erreurs*40)/200;
+      ecran(5,`<div class="card"><h2>✅ Attaque maîtrisée !</h2>
+        <ol><li><b>Isoler</b> le PC pour que le virus ne contamine pas tout le réseau</li><li><b>Alerter</b> les responsables</li><li><b>Analyser</b> comment il est entré pour fermer la porte</li><li><b>Restaurer</b> grâce aux sauvegardes</li></ol>
+        <p>C'est le métier des équipes de <b>réponse à incident</b>. Et c'est pour ça que les <b>sauvegardes</b> sont si importantes !</p>
+        <button id="nx">Suivant →</button></div>`);
+      $("#nx").onclick=e6;
+    }
+  }
+}
+
+/* ================== ÉPREUVE BONUS : TON NIVEAU ================== */
+function e6(){
+  briefing(6,"📊","Ton niveau","5 questions pour évaluer <b>ton niveau en informatique et réseaux</b>. De plus en plus difficile… Pas de panique si tu ne sais pas : c'est justement ce qu'on apprend en formation !",()=>q(0,0));
+  function q(i,bons){
+    if(i>=NIVEAU.length){S.res.niveau=bons/NIVEAU.length;S.niveauBons=bons;return interet()}
+    const d=NIVEAU[i];
+    ecran(6,`<p class="mut small mono">Question ${i+1}/${NIVEAU.length} · difficulté ${"★".repeat(i+1)}${"☆".repeat(4-i)}</p><div class="card"><h3>${d.q}</h3>
+      <div id="opts">${d.o.map((o,j)=>`<button class="opt" data-j="${j}">${esc(o)}</button>`).join("")}</div>
+      <button class="ghost" id="jsp">🤷 Je ne sais pas</button><div id="fb"></div></div>`);
+    const btns=[...app.querySelectorAll(".opt")];
+    const rep=j=>{
+      if($("#nx"))return;
+      const juste=j===d.ok; if(!juste)vib(200);
+      btns.forEach((x,k)=>{x.style.pointerEvents="none";if(k===d.ok)x.classList.add("bon");else if(k===j)x.classList.add("faux")});
+      $("#jsp").remove();
+      $("#fb").innerHTML=`<div class="fb ${juste?"bon":"faux"}"><b>${juste?"✅ Exact !":j<0?"💡 La réponse :":"❌ Pas tout à fait…"}</b><br>${d.pk}</div><button id="nx">${i<NIVEAU.length-1?"Suivant →":"Voir mes résultats →"}</button>`;
+      $("#nx").onclick=()=>q(i+1,bons+(juste?1:0));
+    };
+    btns.forEach(b=>b.onclick=()=>rep(+b.dataset.j));
+    $("#jsp").onclick=()=>rep(-1);
+  }
+}
+
+/* ================== INTÉRÊTS + FIN ================== */
+function interet(){
+  ecran(7,`<div class="card"><span class="tag">Dernière question</span><h2 style="margin-top:10px">Et toi, qu'est-ce qui te plairait le plus ?</h2>
+    <p class="mut small">Pas de bonne ou de mauvaise réponse 🙂</p>
+    ${INTERETS.map(([k,t])=>`<button class="opt" data-k="${k}">${t}</button>`).join("")}</div>`);
+  app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{S.interet=b.dataset.k;fin()});
+}
+
+function profilFinal(){
+  let best="soc",bv=-1;
+  for(const k of ORDRE){const v=(S.res[k]||0)*2+(S.interet===k?1.5:0);if(v>bv||(v===bv&&k===S.interet)){bv=v;best=k}}
+  return best;
+}
+
+function parcoursHTML(p){
+  return `<div class="timeline">
+    <div class="st"><b>🎓 Ton bac</b><div class="chips">${BACS.map(([b,n,t])=>`<span class="chip ${t?"top":""}">${b}${n?` <span class="mut">${n}</span>`:""}</span>`).join("")}</div></div>
+    <div class="st moi"><b>🛡️ ${esc(CFG.formation)}</b><br><span class="mut">${esc(CFG.lycee)} · ${esc(CFG.duree)}</span><br><span class="small">✅ Admission : ${esc(CFG.admission)}</span></div>
+    <div class="st"><b>📚 Ensuite (si tu veux continuer)</b><div class="chips">${POURSUITES.map(x=>`<span class="chip ${p&&p.pours.includes(x)?"top":""}">${x}</span>`).join("")}</div>
+      ${p?`<p class="small mut" style="margin:6px 0 0">En surbrillance : les plus adaptées à ton profil.</p>`:""}</div>
+    <div class="st"><b>💼 ${p?p.emoji+" "+p.nom:"Un métier de la cybersécurité"}</b><br><span class="small mut">Un secteur qui recrute, partout dans le monde… et à Mayotte aussi.</span></div>
+  </div>`;
+}
+
+function fin(){
+  const duree=Math.round((Date.now()-S.t0)/1000);
+  const bonus=Math.round(200*Math.min(1,Math.max(0,(390-duree)/210)));
+  S.bonus=0;const total=pts()+bonus;S.bonus=bonus;
+  const k=profilFinal(),p=PROFILS[k],niv=niveauDe(S.niveauBons||0);
+  const coffre=total>=CFG.seuilCoffre;
+  ecran(7,`<div class="card center"><span class="tag">Mission accomplie</span>
+      <p style="margin:12px 0 4px">Bravo agent <b>${esc(S.pseudo)}</b>, ton score :</p>
+      <div class="big" id="sc">0</div><p class="small mut">dont ⚡ ${bonus} pts de bonus rapidité (${Math.floor(duree/60)} min ${String(duree%60).padStart(2,"0")})</p>
+      <div id="rang" class="mono" style="color:var(--jaune);font-weight:700;min-height:22px"></div>
+      <div style="text-align:left;margin-top:10px">${ORDRE.map(o=>`<div class="barre"><span>${PROFILS[o].emoji} ${PROFILS[o].ep}</span><div class="meter" style="margin:0"><i style="width:${Math.round((S.res[o]||0)*100)}%;background:var(--lagon)"></i></div></div>`).join("")}
+      <div class="barre"><span>📊 Ton niveau</span><div class="meter" style="margin:0"><i style="width:${Math.round((S.res.niveau||0)*100)}%;background:var(--jaune)"></i></div></div></div>
+    </div>
+    <div class="card center" style="border-color:var(--jaune)"><p class="mut small mono" style="margin:0">TON NIVEAU EN INFORMATIQUE ET RÉSEAUX</p>
+      <div style="font-size:44px">${niv[1]}</div><h2>${niv[2]} <span class="mono" style="color:var(--jaune)">${S.niveauBons}/5</span></h2><p>${niv[3]}</p></div>
+    <div class="card profil"><p class="mut small mono" style="margin:0">TON PROFIL CYBER</p><div class="em">${p.emoji}</div><h2>${p.nom}</h2><p>${p.desc}</p></div>
+    <div class="card coffre">${coffre?`<h3>🔓 Tu as débloqué le coffre du stand !</h3><p>Code du cadenas :</p><div class="code">${esc(CFG.codeCoffre)}</div><p class="small">Viens l'ouvrir au stand pour récupérer ta récompense 🎁</p>`
+      :`<h3>🔒 Coffre du stand</h3><p>Il te fallait ${CFG.seuilCoffre} pts pour obtenir le code… Rejoue pour le débloquer !</p>`}</div>
+    <div class="card"><h3>🗺️ Ta route vers ce métier</h3>${parcoursHTML(p)}</div>
+    <div class="card"><h3>🧠 Les 3 réflexes à retenir</h3><ul class="ref">
+      <li>Un code reçu par SMS ne se donne <b>jamais</b>, à personne.</li>
+      <li>Un mot de passe <b>long et différent</b> pour chaque compte.</li>
+      <li>Message urgent + lien + argent = <b>arnaque</b>.</li></ul></div>
+    <div class="card center"><h3>👋 ${esc(CFG.contact)}</h3><button class="sec" id="rej">🔁 Rejouer</button></div>`);
+  let n=0;const st=Math.max(1,Math.round(total/40));const iv=setInterval(()=>{n=Math.min(total,n+st);$("#sc")&&($("#sc").textContent=n);if(n>=total)clearInterval(iv)},25);
+  $("#rej").onclick=accueil;
+  if(!S.envoye)envoyer(total,k,duree);
+}
+
+function envoyer(total,k,duree){
+  RESEAU.envoyerScore({pseudo:S.pseudo,score:total,profil:k,duree,niveau:S.niveauBons||0,res:S.res})
+  .then(d=>{
+    const z=$("#rang");if(!z)return;
+    if(d.ok&&d.enLigne){S.envoye=true;z.textContent="📡 Score envoyé : regarde le tableau !";}
+    else if(d.ok){S.envoye=true;z.textContent=`🏆 Tu es ${d.rang===1?"1er·e":d.rang+"e"} sur ${d.joueurs} agent${d.joueurs>1?"s":""} aujourd'hui !`;}
+    else if(d.pseudoRefuse){z.innerHTML=`<span style="color:var(--rouge)">Pseudo refusé pour le classement.</span><input id="np" maxlength="14" placeholder="Nouveau pseudo" style="margin-top:8px"><button id="okp">Valider</button>`;
+      $("#okp").onclick=()=>{const v=$("#np").value.trim();if(v.length<2)return;S.pseudo=v;z.textContent="…";envoyer(total,k,duree)};}
+  }).catch(()=>{const z=$("#rang");if(!z||!RESEAU.enLigne)return;
+    z.innerHTML=`<span style="color:var(--rouge)">⚠️ Score pas encore envoyé (connexion).</span><button id="re" class="sec" style="margin-top:8px">🔁 Réessayer</button>`;
+    $("#re").onclick=()=>{z.textContent="…";envoyer(total,k,duree)};});
+}
+
+function infos(){
+  ecran(0,`<div class="glitch" style="font-size:30px">CS CYBER</div>
+    <div class="card"><h2>🛡️ ${esc(CFG.formation)}</h2><p>${esc(CFG.lycee)} · ${esc(CFG.duree)}</p>
+    <p>Une année pour apprendre à <b>protéger les réseaux, les ordinateurs et les données</b> contre les cyberattaques : réseaux, sécurisation, détection d'attaques, réaction aux incidents.</p></div>
+    <div class="card"><h3>🗺️ Le parcours</h3>${parcoursHTML(null)}</div>
+    <div class="card"><h3>💼 Des métiers qui recrutent</h3>${ORDRE.map(o=>`<p style="margin:8px 0">${PROFILS[o].emoji} <b>${PROFILS[o].nom}</b></p>`).join("")}</div>
+    <button id="jouer">🎮 Finalement je tente la mission !</button>`);
+  $("#jouer").onclick=accueil;
+}
+
+accueil();
+</script>
+</body>
+</html>

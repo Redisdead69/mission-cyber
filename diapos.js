@@ -39,13 +39,14 @@
 • Élèves en plus des 15 postes : ils scannent le QR code avec leur téléphone (4G ou ton partage de connexion).
 • Régler le nombre d'élèves présents dans la vue présentateur (case « Élèves présents »).
 • Insister : un pseudo d'agent, PAS leur vrai nom (« c'est le réflexe n°1 en cyber »).
-• Annoncer : « Le meilleur score gagne … » (lot / sticker). Passer à la diapo suivante quand tout le monde a commencé.`,
+• Annoncer : « À la fin, chacun obtient un grade d'agent (de Recrue à Légendaire) et un certificat. Les 3 meilleurs monteront sur le podium du tableau d'honneur ! »
+• Passer à la diapo suivante quand tout le monde a commencé.`,
       html: (D, C) => `<h2>🎯 Votre mission</h2>
         <div class="deux"><ol class="etapes">
           <li>Le site s'ouvre sur votre poste <span class="mut">(sinon tapez l'adresse)</span> · 📱 pas de poste ? <b>scannez le QR code</b></li>
           <li>Choisissez un <b>pseudo d'agent</b> : <u>pas votre vrai nom</u> 🕶️</li>
           <li><b>5 épreuves</b> + <b>1 épreuve bonus</b> pour évaluer votre niveau</li>
-          <li>À la fin : votre <b>profil métier</b> et votre <b>niveau</b></li>
+          <li>À la fin : votre <b>profil métier</b>, votre <b>niveau</b> et votre <b>certificat d'agent</b> 🎖️</li>
           <li>Restez sur la page de résultats ✋</li></ol>
           <div class="cadre center"><p class="mut" style="margin:0">Adresse du jeu</p><div class="url">${esc(adresse(D) || "…")}</div>
           <div class="qrbox" id="qrjeu"></div>
@@ -71,7 +72,8 @@
     },
     {
       titre: "Podium", min: 1.5, live: true,
-      notes: `• Faire venir / applaudir le podium, remettre le lot.
+      notes: `• Applaudir le podium : c'est la récompense, leurs pseudos au tableau d'honneur devant toute la classe.
+• Demander qui a obtenu le grade 💎 Légendaire ou 🥇 Élite (main levée).
 • Demander au n°1 : « Qu'est-ce qui t'a aidé ? Qu'est-ce qui était le plus dur ? »`,
       html: D => {
         if (vide(D)) return `<h2>🏆 Le podium</h2>` + attente;
@@ -176,7 +178,7 @@
       titre: "Questions & réflexes", min: 2, live: true,
       notes: `• Rappeler les 3 réflexes cyber.
 • Ouvrir les questions.
-• Rappeler la récompense du meilleur score si ce n'est pas déjà fait.
+• Féliciter une dernière fois le podium et rappeler de garder la capture de leur certificat.
 • Fin : remercier, distribuer les flyers.`,
       html: (D, C) => `<div class="deux"><div><h2>🧠 3 réflexes à retenir</h2><ol class="etapes">
           <li>Un code reçu par SMS ne se donne <b>jamais</b>, à personne.</li>

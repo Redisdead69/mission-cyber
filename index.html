@@ -93,8 +93,11 @@ input[type=range]{padding:0;height:44px;background:none;border:0;accent-color:va
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .chip{font-size:13px;padding:5px 9px;border-radius:999px;border:1px solid var(--line);background:#04101a}
 .chip.top{border-color:var(--lagon);color:var(--lagon)}
-.coffre{text-align:center;border:2px solid var(--jaune);background:rgba(255,209,102,.08)}
-.code{font:900 44px var(--mono);letter-spacing:.3em;color:var(--jaune)}
+.certif{text-align:center;border:3px double var(--jaune);background:radial-gradient(120% 80% at 50% 0%,rgba(255,209,102,.18),transparent 70%),var(--card);position:relative}
+.certif .nom{font:900 30px var(--mono);color:var(--txt);margin:2px 0 6px;word-break:break-all}
+.certif .grade{display:inline-block;font:800 20px inherit;padding:6px 14px;border-radius:999px;background:rgba(255,209,102,.15);border:1px solid var(--jaune);color:var(--jaune);margin-bottom:12px}
+.certif .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:6px 0 10px}
+.certif .row3 b{display:block;font:900 22px var(--mono);color:var(--lagon)}.certif .row3 span{font-size:12px;color:var(--mut)}
 .barre{display:grid;grid-template-columns:1fr 70px;gap:6px;align-items:center;font-size:14px;margin:4px 0}
 .fade{animation:pop .3s}
 ul.ref{padding-left:20px;margin:6px 0}ul.ref li{margin:6px 0}
@@ -109,8 +112,8 @@ ul.ref{padding-left:20px;margin:6px 0}ul.ref li{margin:6px 0}
 "use strict";
 /* ================== CONFIGURATION (modifiable dans config.json) ================== */
 const DEF={formation:"CS Cybersécurité",lycee:"LPO de Dembeni",duree:"1 an après le bac",
-  admission:"Être titulaire d'un bac",contact:"Viens nous poser tes questions au stand CS Cybersécurité !",
-  codeCoffre:"1976",seuilCoffre:600};
+  admission:"Être titulaire d'un bac",contact:"Viens nous poser tes questions au stand CS Cybersécurité !"};
+const GRADES=[[0,"🥉","Agent recrue"],[500,"🥈","Agent confirmé·e"],[800,"🥇","Agent d'élite"],[1100,"💎","Agent légendaire"]];
 let CFG={...DEF};
 fetch("config.json").then(r=>r.json()).then(c=>{CFG={...DEF,...c}}).catch(()=>{});
 
@@ -453,19 +456,24 @@ function fin(){
   const bonus=Math.round(200*Math.min(1,Math.max(0,(390-duree)/210)));
   S.bonus=0;const total=pts()+bonus;S.bonus=bonus;
   const k=profilFinal(),p=PROFILS[k],niv=niveauDe(S.niveauBons||0);
-  const coffre=total>=CFG.seuilCoffre;
+  const g=GRADES.filter(x=>total>=x[0]).pop(),gs=GRADES.find(x=>x[0]>total);
+  const jour=new Date().toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"});
   ecran(7,`<div class="card center"><span class="tag">Mission accomplie</span>
       <p style="margin:12px 0 4px">Bravo agent <b>${esc(S.pseudo)}</b>, ton score :</p>
       <div class="big" id="sc">0</div><p class="small mut">dont ⚡ ${bonus} pts de bonus rapidité (${Math.floor(duree/60)} min ${String(duree%60).padStart(2,"0")})</p>
       <div id="rang" class="mono" style="color:var(--jaune);font-weight:700;min-height:22px"></div>
-      <div style="text-align:left;margin-top:10px">${ORDRE.map(o=>`<div class="barre"><span>${PROFILS[o].emoji} ${PROFILS[o].ep}</span><div class="meter" style="margin:0"><i style="width:${Math.round((S.res[o]||0)*100)}%;background:var(--lagon)"></i></div></div>`).join("")}
+      <div style="text-align:left;margin-top:10px" id="barres">${ORDRE.map(o=>`<div class="barre"><span>${PROFILS[o].emoji} ${PROFILS[o].ep}</span><div class="meter" style="margin:0"><i style="width:${Math.round((S.res[o]||0)*100)}%;background:var(--lagon)"></i></div></div>`).join("")}
       <div class="barre"><span>📊 Ton niveau</span><div class="meter" style="margin:0"><i style="width:${Math.round((S.res.niveau||0)*100)}%;background:var(--jaune)"></i></div></div></div>
     </div>
+    <div class="card certif"><div class="mono small" style="letter-spacing:.25em;color:var(--lagon)">CERTIFICAT OFFICIEL</div>
+      <h2 style="margin:6px 0 2px">🎖️ Agent Cyber 976</h2><p class="mut small" style="margin:0">décerné à</p>
+      <div class="nom">${esc(S.pseudo)}</div><div class="grade">${g[1]} ${g[2]}</div>
+      <div class="row3"><div><b>${total}</b><span>points</span></div><div><b>${p.emoji}</b><span>${p.nom}</span></div><div><b>${S.niveauBons||0}/5</b><span>niveau réseau</span></div></div>
+      <p class="small mut" style="margin:0">Mission Cyber 976 · ${esc(CFG.formation)} · ${esc(CFG.lycee)}<br>${jour}</p></div>
+    <p class="center small" style="margin:-4px 0 12px">📸 <b>Fais une capture d'écran de ton certificat !</b>${gs?`<br>Encore <b>${gs[0]-total} pts</b> pour devenir ${gs[1]} ${gs[2]} : rejoue !`:"<br>Tu as atteint le grade maximum 💎"}</p>
     <div class="card center" style="border-color:var(--jaune)"><p class="mut small mono" style="margin:0">TON NIVEAU EN INFORMATIQUE ET RÉSEAUX</p>
       <div style="font-size:44px">${niv[1]}</div><h2>${niv[2]} <span class="mono" style="color:var(--jaune)">${S.niveauBons}/5</span></h2><p>${niv[3]}</p></div>
     <div class="card profil"><p class="mut small mono" style="margin:0">TON PROFIL CYBER</p><div class="em">${p.emoji}</div><h2>${p.nom}</h2><p>${p.desc}</p></div>
-    <div class="card coffre">${coffre?`<h3>🔓 Tu as débloqué le coffre du stand !</h3><p>Code du cadenas :</p><div class="code">${esc(CFG.codeCoffre)}</div><p class="small">Viens l'ouvrir au stand pour récupérer ta récompense 🎁</p>`
-      :`<h3>🔒 Coffre du stand</h3><p>Il te fallait ${CFG.seuilCoffre} pts pour obtenir le code… Rejoue pour le débloquer !</p>`}</div>
     <div class="card"><h3>🗺️ Ta route vers ce métier</h3>${parcoursHTML(p)}</div>
     <div class="card"><h3>🧠 Les 3 réflexes à retenir</h3><ul class="ref">
       <li>Un code reçu par SMS ne se donne <b>jamais</b>, à personne.</li>

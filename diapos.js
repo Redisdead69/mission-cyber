@@ -131,22 +131,25 @@
     {
       titre: "La formation CS Cybersécurité", min: 1.5,
       notes: `• Certificat de spécialisation : diplôme de NIVEAU 4, en 1 an après le bac.
-• Forte alternance école / entreprise : environ 14 semaines de stage (PFMP).
+• Forte alternance école / entreprise : 16 semaines de stage en entreprise (PFMP), en 3 périodes. Le reste de la formation se passe en salle D207.
 • Deux blocs : Réseaux (installer, exploiter, maintenir, coder) et Cybersécurité (analyser, auditer, gérer les incidents, communiquer en français et en anglais).`,
       html: C => "",
     },
     {
-      titre: "Une année concrète", min: 1.5,
-      notes: `• Dérouler l'année (calendrier indicatif).
-• Insister sur le concret : TP sur de vrais équipements, Wireshark, Packet Tracer, pare-feu pfSense, serveurs Windows/Linux, supervision, scripts.
-• Le stage en entreprise arrive au milieu de l'année : ils voient le métier avant d'attaquer l'audit et les incidents.`,
-      html: () => `<h2>🗓️ Une année concrète</h2><div class="frise">
-        <div class="per"><span class="mois">Sept – Oct</span><b>🧱 Fondations</b><p>Réseaux, protocoles, premiers réflexes de sécurité</p><span class="outils">Wireshark · Packet Tracer</span></div>
-        <div class="per"><span class="mois">Nov – Déc</span><b>🛠️ Installation</b><p>Infrastructure sécurisée, serveurs, scripts, supervision</p><span class="outils">pfSense · Windows / Linux</span></div>
-        <div class="per stage"><span class="mois">Janv – Mars</span><b>🏢 Stage</b><p>≈ 14 semaines en entreprise</p><span class="outils">PFMP</span></div>
-        <div class="per"><span class="mois">Avr – Mai</span><b>🛡️ Cybersécurité</b><p>Audit, menaces, gestion d'incidents, réglementation</p><span class="outils">Audit · RGPD</span></div>
-        <div class="per"><span class="mois">Juin</span><b>🎓 Projet & examen</b><p>Projet final, préparation des épreuves</p><span class="outils">Diplôme niveau 4</span></div></div>
-        <p class="mut center">Calendrier indicatif</p>`,
+      titre: "L'année 2026-2027", min: 1.5,
+      notes: `• Dérouler l'année avec les VRAIES dates : 4 périodes de cours en salle D207, 3 stages en entreprise (16 semaines au total).
+• Insister sur le concret : TP sur de vrais équipements, Wireshark, Packet Tracer, câblage Cisco, scripts Bash/PowerShell, supervision.
+• Les stages commencent dès novembre : ils découvrent le métier très vite, puis reviennent en cours avec de l'expérience.
+• Fin d'année : cybersécurité (attaques, audit, incidents) et examens E1/E2.`,
+      html: () => `<h2>🗓️ Ton année 2026-2027</h2><div class="frise f7">
+        <div class="per"><span class="mois">1 sept. → 7 nov.</span><b>🧱 Les bases</b><p>Monde de la cyber, réseaux, sécurisation, communication pro</p><span class="outils">Salle D207</span></div>
+        <div class="per stage"><span class="mois">9 nov. → 12 déc.</span><b>🏢 Stage 1</b><p>5 semaines en entreprise</p><span class="outils">PFMP 1</span></div>
+        <div class="per"><span class="mois">11 → 16 janv.</span><b>🛠️ Infra</b><p>Installer une infrastructure réseau</p><span class="outils">Salle D207</span></div>
+        <div class="per stage"><span class="mois">18 janv. → 20 fév.</span><b>🏢 Stage 2</b><p>5 semaines en entreprise</p><span class="outils">PFMP 2</span></div>
+        <div class="per"><span class="mois">8 → 20 mars</span><b>💻 Scripts</b><p>Automatiser avec Bash et PowerShell</p><span class="outils">Salle D207</span></div>
+        <div class="per stage"><span class="mois">22 mars → 1er mai</span><b>🏢 Stage 3</b><p>6 semaines en entreprise</p><span class="outils">PFMP 3</span></div>
+        <div class="per"><span class="mois">17 mai → 3 juil.</span><b>🛡️ Cyber & examens</b><p>Supervision, attaques, audit, incidents, examens E1/E2</p><span class="outils">Salle D207</span></div></div>
+        <p class="center grand" style="margin-top:.6em">🏫 Cours en <b class="lagon">salle D207</b> · 🏢 <b class="jaune">16 semaines</b> de stage en entreprise</p>`,
     },
     {
       titre: "Et après ?", min: 1.5,
@@ -186,7 +189,7 @@
 
   /* diapo « La formation » (définie à part pour lire la config) */
   window.DIAPOS[8].html = (D, C) => `<h2>🛡️ Le ${esc(C.formation)}</h2><div class="deux">
-    <div><div class="chips" style="margin-bottom:1em"><span class="chip top">🎓 Diplôme de niveau 4</span><span class="chip top">⏱️ ${esc(C.duree)}</span><span class="chip top">📍 ${esc(C.lycee)}</span><span class="chip top">🏢 ≈ 14 semaines en entreprise</span></div>
+    <div><div class="chips" style="margin-bottom:1em"><span class="chip top">🎓 Diplôme de niveau 4</span><span class="chip top">⏱️ ${esc(C.duree)}</span><span class="chip top">📍 ${esc(C.lycee)}</span><span class="chip top">🏢 16 semaines en entreprise</span><span class="chip top">🏫 Cours en salle D207</span></div>
       <p class="grand">Former des <b>techniciennes et techniciens</b> capables d'<b>installer, exploiter et sécuriser</b> les réseaux informatiques, de participer aux <b>audits</b> et de <b>gérer les incidents</b>.</p></div>
     <div><div class="cadre bloc"><b>Bloc 1 · 🌐 Réseaux informatiques</b><p>Installer · exploiter · maintenir un réseau · coder</p></div>
       <div class="cadre bloc"><b>Bloc 2 · 🛡️ Cybersécurité</b><p>Analyser · auditer · gérer les incidents · communiquer en français et en anglais</p></div></div></div>`;
